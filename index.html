@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ozodbek — Frontend Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Syne:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg-card: #111118;
+    --bg-card2: #16161f;
+    --accent: #c8f04e;
+    --accent2: #7ef0c8;
+    --text: #f0ede8;
+    --text-muted: #8a8790;
+    --text-dim: #454350;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(200,240,78,0.25);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Syne', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--text-dim); border-radius: 2px; }
+
+  /* ── Layout ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 0;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.7);
+    animation: fadeDown 0.6s ease both;
+  }
+
+  nav .inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-cta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--bg);
+    background: var(--accent);
+    border: none;
+    padding: 8px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .hero-photo-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .hero-photo-box {
+    width: 260px;
+    height: 320px;
+    border-radius: 20px;
+    border: 1px solid var(--border-hover);
+    overflow: hidden;
+    background: var(--bg-card);
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.3s;
+  }
+
+  .hero-photo-box:hover { border-color: var(--accent); }
+
+  .hero-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--text-dim);
+  }
+
+  .hero-photo-placeholder svg { opacity: 0.5; }
+
+  .hero-photo-placeholder span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.6;
+    padding: 0 20px;
+  }
+
+  .photo-upload-input {
+    display: none;
+  }
+
+  .photo-remove-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(10,10,15,0.75);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, color 0.2s;
+    z-index: 3;
+  }
+
+  .photo-remove-btn:hover {
+    background: rgba(220,50,50,0.7);
+    color: #fff;
+    border-color: transparent;
+  }
+  {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+    z-index: 2;
+  }
+
+  .photo-upload-label:hover { opacity: 0.85; }
+
+  .hero-photo-deco {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    background: var(--bg-card2);
+    border: 1px solid var(--border-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--accent);
+    z-index: 1;
+  }
+
+  .hero-bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,240,78,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,240,78,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black, transparent);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,240,78,0.06) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    pointer-events: none;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(126,240,200,0.05) 0%, transparent 70%);
+    bottom: 0; left: 0;
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.2s ease both;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 8vw, 100px);
+    font-weight: 600;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.35s ease both;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .hero-subtitle {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 5vw, 72px);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--text-muted);
+    line-height: 1.1;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+
+  .hero-desc {
+    max-width: 460px;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-muted);
+    line-height: 1.75;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.55s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.65s ease both;
+  }
+
+  .btn-main {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--accent);
+    border: none;
+    padding: 14px 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .btn-main:hover { opacity: 0.88; transform: translateY(-2px); }
+
+  .btn-outline {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 13px 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 1s ease both;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollPulse 1.8s ease-in-out infinite;
+  }
+
+  .scroll-text {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    writing-mode: vertical-rl;
+  }
+
+  /* ── STATS ── */
+  .stats {
+    padding: 60px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+
+  .stat-item {
+    padding: 24px 32px;
+    border-right: 1px solid var(--border);
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .stat-item:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 52px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ── SECTION HEADER ── */
+  .section { padding: 100px 0; }
+
+  .sec-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sec-label::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--accent);
+  }
+
+  .sec-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 600;
+    line-height: 1.1;
+    margin-bottom: 60px;
+    color: var(--text);
+  }
+
+  .sec-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  /* ── PROJECTS ── */
+  .projects-list { display: flex; flex-direction: column; gap: 1px; }
+
+  .project-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px 36px;
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 24px;
+    align-items: start;
+    transition: border-color 0.25s, background 0.25s, transform 0.2s;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+
+  .project-row:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-card2);
+    transform: translateX(4px);
+  }
+
+  .proj-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    padding-top: 4px;
+  }
+
+  .proj-body { }
+
+  .proj-name {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .proj-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    max-width: 540px;
+    line-height: 1.65;
+  }
+
+  .proj-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .proj-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .project-row:hover .proj-tag {
+    border-color: rgba(200,240,78,0.2);
+    color: var(--text-muted);
+  }
+
+  .proj-links {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .proj-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    padding: 6px 14px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all 0.2s;
+    background: transparent;
+  }
+
+  .proj-link-btn:hover {
+    border-color: var(--border-hover);
+    color: var(--text);
+    background: rgba(200,240,78,0.05);
+  }
+
+  .proj-link-btn.demo {
+    background: rgba(200,240,78,0.08);
+    border-color: rgba(200,240,78,0.2);
+    color: var(--accent);
+  }
+
+  .proj-link-btn.demo:hover {
+    background: rgba(200,240,78,0.15);
+    border-color: var(--accent);
+  }
+  {
+    font-size: 20px;
+    color: var(--text-dim);
+    transition: color 0.2s, transform 0.2s;
+    padding-top: 4px;
+  }
+
+  .project-row:hover .proj-arrow {
+    color: var(--accent);
+    transform: translate(4px, -4px);
+  }
+
+  /* ── SKILLS ── */
+  .skills-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .skills-intro {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+
+  .skills-intro p { margin-bottom: 20px; }
+
+  .skills-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .skill-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: border-color 0.2s;
+  }
+
+  .skill-row:hover { border-color: var(--border-hover); }
+
+  .skill-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  .skill-info { flex: 1; }
+
+  .skill-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .skill-bar-bg {
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .skill-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 1px;
+    transition: width 1s ease;
+  }
+
+  .skill-pct {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+    height: 420px;
+  }
+
+  .avatar-box {
+    width: 200px;
+    height: 200px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 600;
+    color: var(--accent);
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .code-card {
+    position: absolute;
+    bottom: 20px;
+    right: 0;
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.8;
+    color: var(--text-muted);
+    min-width: 200px;
+  }
+
+  .code-card .c-kw { color: #c792ea; }
+  .code-card .c-str { color: var(--accent); }
+  .code-card .c-prop { color: var(--accent2); }
+
+  .exp-card {
+    position: absolute;
+    top: 20px;
+    left: 0;
+    background: var(--bg-card2);
+    border: 1px solid var(--border-hover);
+    border-radius: 8px;
+    padding: 14px 18px;
+    min-width: 160px;
+  }
+
+  .exp-card-num {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .exp-card-text {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+  }
+
+  .about-text h3 {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+
+  .about-text h3 em { font-style: italic; font-weight: 400; color: var(--text-muted); }
+
+  .about-text p {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+
+  .about-highlights {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .highlight-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .highlight-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ── CONTACT ── */
+  .contact-section {
+    padding: 80px 0 60px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-glow {
+    position: absolute;
+    width: 500px; height: 300px;
+    background: radial-gradient(ellipse, rgba(200,240,78,0.05), transparent 70%);
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .contact-section h2 {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 600;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .contact-section h2 em { font-style: italic; font-weight: 400; color: var(--accent); }
+
+  .contact-section p {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    position: relative;
+  }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 13px 24px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .contact-link.primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .contact-link.primary:hover { opacity: 0.88; transform: translateY(-2px); }
+
+  .contact-link.secondary {
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: transparent;
+  }
+
+  .contact-link.secondary:hover {
+    border-color: var(--border-hover);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0;
+  }
+
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+  }
+
+  .footer-right {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.15); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="inner">
+    <div class="nav-logo">ozodbek.dev</div>
+    <ul class="nav-links">
+      <li><a href="#about">Haqida</a></li>
+      <li><a href="#projects">Loyihalar</a></li>
+      <li><a href="#skills">Ko'nikmalar</a></li>
+      <li><a href="#contact">Aloqa</a></li>
+    </ul>
+    <a href="mailto:saydullayew0@gmail.com" class="nav-cta">Bog'lanish →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="hero-tag">Frontend Developer</div>
+        <h1>Salom, men <em>Ozodbek</em></h1>
+        <div class="hero-subtitle">Veb dunyoni chizaman.</div>
+        <p class="hero-desc">
+          Frontend dasturlashni tugatgan yosh dasturchi. HTML, CSS, JavaScript va zamonaviy freymvorklar bilan qulay va chiroyli interfeyslar yarataman.
+        </p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn-main">Loyihalarim →</a>
+          <a href="#contact" class="btn-outline">Aloqa</a>
+        </div>
+      </div>
+
+      <div class="hero-photo-wrap" style="opacity:0;animation:fadeUp 0.9s 0.5s ease both;">
+        <div class="hero-photo-deco">∞</div>
+        <div class="hero-photo-box">
+         
+          <img id="heroImg" src="/photo_2026-04-28_19-37-03.jpg" alt="Ozodbek" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item reveal">
+        <span class="stat-num">10+</span>
+        <span class="stat-label">Yakunlangan loyiha</span>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.1s">
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Qahva ichildi</span>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.2s">
+        <span class="stat-num">100%</span>
+        <span class="stat-label">Ishtiyoq</span>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.3s">
+        <span class="stat-num">∀</span>
+        <span class="stat-label">Yangi texnologiyalar</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="exp-card">
+          <div class="exp-card-num">FE</div>
+          <div class="exp-card-text">Frontend Dev</div>
+        </div>
+        <div class="avatar-box">O</div>
+        <div class="code-card">
+          <span class="c-kw">const</span> <span class="c-prop">dev</span> = {<br>
+          &nbsp;&nbsp;name: <span class="c-str">"Ozodbek"</span>,<br>
+          &nbsp;&nbsp;role: <span class="c-str">"Frontend"</span>,<br>
+          &nbsp;&nbsp;passion: <span class="c-str">"UI/UX"</span>,<br>
+          &nbsp;&nbsp;ready: <span class="c-prop">true</span><br>
+          }
+        </div>
+      </div>
+      <div class="about-text reveal" style="transition-delay:0.15s">
+        <div class="sec-label">Men haqimda</div>
+        <h3>Kod yozish — <em>san'at</em></h3>
+        <p>
+          Frontend dasturlashni tugatgandan so'ng, zamonaviy veb texnologiyalarni puxta o'rgandim. Har bir loyihani nafaqat ishlashi, balki chiroyli ko'rinishi kerak deb ishonaman.
+        </p>
+        <p>
+          Foydalanuvchi tajribasiga e'tibor qarataman — tez yuklanadigan, qulay va estetik jihatdan maqbul interfeyslar yaratish mening asosiy maqsadim.
+        </p>
+        <div class="about-highlights">
+          <div class="highlight-item">
+            <div class="highlight-dot"></div>
+            Responsive va mobil-friendly dizayn
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-dot"></div>
+            Toza va tartibli kod yozish
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-dot"></div>
+            Doimiy o'rganishga tayyor
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-dot"></div>
+            Jamoa bilan ishlash tajribasi
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section" id="projects" style="padding-top: 0;">
+  <div class="container">
+    <div class="sec-label">Loyihalar</div>
+    <div class="sec-title">Nima yaratdim? <em>Mana.</em></div>
+    <div class="projects-list">
+
+      <!-- LOYIHA 01: href="GITHUB_REPO_URL" va href="DEMO_URL" joylariga o'z linklaringizni qo'ying -->
+      <div class="project-row reveal">
+        <div class="proj-num">01</div>
+        <div class="proj-body">
+          <div class="proj-name">Portfolio Sayti</div>
+          <div class="proj-desc">Shaxsiy portfolio — o'zimning ishlarimi namoyish qilish uchun yaratilgan zamonaviy veb-sahifa. Animatsiyalar, dark mode va to'liq responsive dizayn.</div>
+          <div class="proj-tags">
+            <span class="proj-tag">HTML</span>
+            <span class="proj-tag">CSS</span>
+            <span class="proj-tag">JavaScript</span>
+          </div>
+          <div class="proj-links">
+            <a href="https://github.com/Ozod-dev-0711" target="_blank" class="proj-link-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+            <a href="#about" target="_blank" class="proj-link-btn demo">Demo ↗</a>
+          </div>
+        </div>
+        <div class="proj-arrow">↗</div>
+      </div>
+
+      <!-- LOYIHA 02 -->
+      <div class="project-row reveal" style="transition-delay:0.1s">
+        <div class="proj-num">02</div>
+        <div class="proj-body">
+          <div class="proj-name">E-Commerce UI</div>
+          <div class="proj-desc">Onlayn do'kon interfeysi — mahsulot katalogi, savatcha funksionalligi va qulay foydalanuvchi tajribasi bilan. React bilan yaratilgan.</div>
+          <div class="proj-tags">
+            <span class="proj-tag">React</span>
+            <span class="proj-tag">CSS Modules</span>
+            <span class="proj-tag">Context API</span>
+          </div>
+          <div class="proj-links">
+            <a href="https://github.com/Ozod-dev-0711/auto-service-" target="_blank" class="proj-link-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+            <a href="https://ozod-dev-0711.github.io/auto-service-/" target="_blank" class="proj-link-btn demo">Demo ↗</a>
+          </div>
+        </div>
+        <div class="proj-arrow">↗</div>
+      </div>
+
+      <!-- LOYIHA 03 -->
+      <div class="project-row reveal" style="transition-delay:0.2s">
+        <div class="proj-num">03</div>
+        <div class="proj-body">
+          <div class="proj-name">To-Do App</div>
+          <div class="proj-desc">Vazifalar boshqaruvchi ilova — localStorage bilan saqlash, filtrlar va chiroyli animatsiyalar. Vanilla JS bilan yozilgan.</div>
+          <div class="proj-tags">
+            <span class="proj-tag">JavaScript</span>
+            <span class="proj-tag">LocalStorage</span>
+            <span class="proj-tag">SCSS</span>
+          </div>
+          <div class="proj-links">
+            <a href="https://github.com/Ozod-dev-0711/3-ta-loyiha-Dom-da" target="_blank" class="proj-link-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+            <a href="https://ozod-dev-0711.github.io/3-ta-loyiha-Dom-da/todo.html" target="_blank" class="proj-link-btn demo">Demo ↗</a>
+          </div>
+        </div>
+        <div class="proj-arrow">↗</div>
+      </div>
+
+      <!-- LOYIHA 04 -->
+      <div class="project-row reveal" style="transition-delay:0.3s">
+        <div class="proj-num">04</div>
+        <div class="proj-body">
+          <div class="proj-name">Weather Dashboard</div>
+          <div class="proj-desc">Ob-havo ilovasi — OpenWeather API dan foydalanib, real vaqt ma'lumotlarini chiroyli dashboard ko'rinishida taqdim etadi.</div>
+          <div class="proj-tags">
+            <span class="proj-tag">JavaScript</span>
+            <span class="proj-tag">REST API</span>
+            <span class="proj-tag">Fetch</span>
+          </div>
+          <div class="proj-links">
+            <a href="https://github.com/Ozod-dev-0711" target="_blank" class="proj-link-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+        <div class="proj-arrow">↗</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="section" id="skills" style="padding-top:0;">
+  <div class="container">
+    <div class="skills-wrapper">
+      <div class="reveal">
+        <div class="sec-label">Ko'nikmalar</div>
+        <div class="sec-title" style="margin-bottom:24px;">Texnologiyalar <em>arsenali</em></div>
+        <div class="skills-intro">
+          <p>Frontend dasturlashning asosiy texnologiyalarini o'rgandim va amaliyotda qo'lladim. Har kuni yangi narsa o'rganishga intilaman.</p>
+          <p>Zamonaviy freymvorklar, CSS metodologiyalari va veb standartlarini yaxshi bilaman.</p>
+        </div>
+      </div>
+      <div class="skills-grid reveal" style="transition-delay:0.15s">
+        <div class="skill-row">
+          <div class="skill-icon" style="background:rgba(240,100,48,0.12);">🟠</div>
+          <div class="skill-info">
+            <div class="skill-name">HTML5</div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:95%"></div></div>
+          </div>
+          <div class="skill-pct">95%</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-icon" style="background:rgba(38,77,228,0.12);">🔵</div>
+          <div class="skill-info">
+            <div class="skill-name">CSS3 / SCSS</div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:90%"></div></div>
+          </div>
+          <div class="skill-pct">90%</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-icon" style="background:rgba(240,220,48,0.12);">🟡</div>
+          <div class="skill-info">
+            <div class="skill-name">JavaScript (ES6+)</div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:82%"></div></div>
+          </div>
+          <div class="skill-pct">82%</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-icon" style="background:rgba(97,218,251,0.12);">💙</div>
+          <div class="skill-info">
+            <div class="skill-name">React.js</div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:75%"></div></div>
+          </div>
+          <div class="skill-pct">75%</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-icon" style="background:rgba(200,240,78,0.12);">🟢</div>
+          <div class="skill-info">
+            <div class="skill-name">Git / GitHub</div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div>
+          </div>
+          <div class="skill-pct">80%</div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-icon" style="background:rgba(56,189,248,0.12);">🌊</div>
+          <div class="skill-info">
+            <div class="skill-name">Tailwind CSS</div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:78%"></div></div>
+          </div>
+          <div class="skill-pct">78%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-glow"></div>
+  <div class="container">
+    <h2 class="reveal">Birgalikda <em>yarataylik</em></h2>
+    <p class="reveal" style="transition-delay:0.1s">Loyiha yoki hamkorlik bo'yicha muloqot qilishdan xursandman.</p>
+    <div class="contact-links reveal" style="transition-delay:0.2s">
+
+      <!-- ✉️ Email -->
+      <a href="mailto:saydullayew0@gmail.com" class="contact-link primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        saydullayew0@gmail.com
+      </a>
+
+      <!-- 🐙 GitHub -->
+      <a href="https://github.com/Ozod-dev-0711" target="_blank" class="contact-link secondary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </a>
+
+      <!-- 📸 Instagram -->
+      <a href="https://www.instagram.com/saydullayevvv._.0911" target="_blank" class="contact-link secondary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        Instagram
+      </a>
+
+      <!-- ✈️ Telegram -->
+      <a href="https://t.me/saydullayew_0711" target="_blank" class="contact-link secondary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        Telegram
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">ozodbek.dev — 2025</div>
+    <div class="footer-right">Muhabbat bilan yaratildi ♥</div>
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Sahifa ochilganda saqlangan rasmni yuklash
+  (function restorePhoto() {
+    try {
+      const saved = localStorage.getItem('portfolio_photo');
+      if (saved) showPhoto(saved);
+    } catch(e) {}
+  })();
+
+  function showPhoto(dataUrl) {
+    const img = document.getElementById('heroImg');
+    const placeholder = document.getElementById('photoPlaceholder');
+    const label = document.querySelector('.photo-upload-label');
+    const removeBtn = document.getElementById('removeBtn');
+    img.src = dataUrl;
+    img.style.display = 'block';
+    placeholder.style.display = 'none';
+    label.textContent = '🔄 Rasmni almashtirish';
+    if (removeBtn) removeBtn.style.display = 'flex';
+  }
+
+  function loadPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const dataUrl = e.target.result;
+      try {
+        localStorage.setItem('portfolio_photo', dataUrl);
+      } catch(err) {
+        alert("Rasm hajmi katta. Iltimos kichikroq rasm tanlang.");
+        return;
+      }
+      showPhoto(dataUrl);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removePhoto() {
+    localStorage.removeItem('portfolio_photo');
+    const img = document.getElementById('heroImg');
+    const placeholder = document.getElementById('photoPlaceholder');
+    const label = document.querySelector('.photo-upload-label');
+    const removeBtn = document.getElementById('removeBtn');
+    img.src = '';
+    img.style.display = 'none';
+    placeholder.style.display = 'flex';
+    label.textContent = '📷 Rasm yuklash';
+    if (removeBtn) removeBtn.style.display = 'none';
+  }
+</script>
+</body>
+</html>
